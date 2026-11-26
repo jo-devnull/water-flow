@@ -1,0 +1,38 @@
+{
+  "values": [
+    {
+      "id": "#create:toolboxes",
+      "required": false
+    },
+    "create:shaft",
+    "create:cogwheel",
+    "create:schematic_table",
+    "create:creative_motor",
+    "create:nozzle",
+    "create:turntable",
+    "create:belt",
+    "create:hand_crank",
+    "create:wooden_bracket",
+    "create:metal_bracket",
+    "create:fluid_pipe",
+    "create:mechanical_pump",
+    "create:smart_fluid_pipe",
+    "create:fluid_valve",
+    "create:copper_valve_handle",
+    "create:piston_extension_pole",
+    "create:gantry_shaft",
+    "create:mechanical_drill",
+    "create:mechanical_saw",
+    "create:deployer",
+    "create:mechanical_harvester",
+    "create:mechanical_plough",
+    "create:sail_frame",
+    "create:white_sail",
+    "create:track",
+    "create:item_hatch",
+    "create:clipboard",
+    "create:peculiar_bell",
+    "create:haunted_bell",
+    "create:nixie_tube"
+  ]
+}

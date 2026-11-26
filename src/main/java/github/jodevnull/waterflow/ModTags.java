@@ -12,6 +12,9 @@ public final class ModTags
         public static final TagKey<Block> WATER_CHANNELS = Utils.tagBlock("water_channels");
         public static final TagKey<Block> NEEDS_WATER_SOURCE = Utils.tagBlock("needs_water_source");
         public static final TagKey<Block> EARTHY_CHANNELS = Utils.tagBlock("earthy_channels");
+
+        public static final TagKey<Block> WATERLOGGABLES = Utils.tagBlock("waterloggables");
+        public static final TagKey<Block> CREATE_WATERLOGGABLES = Utils.tagBlock("create_waterloggables");
     }
 
     public static final class Items

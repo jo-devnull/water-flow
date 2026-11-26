@@ -94,7 +94,7 @@ public final class Config
             .define("waterlogging_enabled", true);
 
         Builder.comment("Which blocks water should be able to flow through it");
-        mWaterloggableBlocks = new ConfigUtils.BlockList("waterloggable_blocks", Defaults.empty);
+        mWaterloggableBlocks = new ConfigUtils.BlockList("waterloggable_blocks", Defaults.waterloggables);
 
         Builder.comment("Which blocks water SHOULD NOT be able to flow through it");
         mWaterloggablesBlackList = new ConfigUtils.BlockList("waterloggable_blacklist", Defaults.empty);
@@ -184,6 +184,9 @@ public final class Config
         );
 
         public static final ImmutableList<String> alwaysFlowThrough = ImmutableList.of(
+            "#minecraft:leaves",
+            "minecraft:light",
+            "minecraft:barrier",
             "minecraft:iron_trapdoor"
         );
 
@@ -191,5 +194,7 @@ public final class Config
             "minecraft:snow",
             "minecraft:snow_block"
         );
+
+        public static final ImmutableList<String> waterloggables = ImmutableList.of("#waterflow:waterloggables");
     }
 }
