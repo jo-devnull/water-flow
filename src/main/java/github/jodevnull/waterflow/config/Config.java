@@ -10,15 +10,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 public final class Config
 {
-    private static final ForgeConfigSpec.Builder Builder = new ForgeConfigSpec.Builder();
-    public  static final ForgeConfigSpec Spec;
+    static final ForgeConfigSpec.Builder Builder = new ForgeConfigSpec.Builder();
+    public static final ForgeConfigSpec Spec;
 
     // [general]
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> mEnabledDimensions;
@@ -26,8 +24,7 @@ public final class Config
     // [water]
     private static final ForgeConfigSpec.BooleanValue mWaterEvaporation;
     private static final ForgeConfigSpec.IntValue mWaterEvaporationTime;
-    private static final ForgeConfigSpec.ConfigValue<List<? extends String>> mWaterBreakable;
-    private static final Set<Block> sWaterBreakable = new HashSet<>();
+    private static final ConfigUtils.BlockList mWaterBreakable;
 
     // [lava]
     private static final ForgeConfigSpec.BooleanValue mLavaCooldown;
@@ -41,8 +38,10 @@ public final class Config
     private static final ForgeConfigSpec.IntValue mHeavyRainWaterIntensity;
 
     // [fluidlogged]
-    private static final ForgeConfigSpec.ConfigValue<List<? extends String>> mAlwaysFlowThrough;
-    private static final Set<Block> sAlwaysFlowThroughBlocks = new HashSet<>();
+    private static final ForgeConfigSpec.BooleanValue mWaterlogging;
+    private static final ConfigUtils.BlockList mWaterloggableBlocks;
+    private static final ConfigUtils.BlockList mWaterloggablesBlackList;
+    private static final ConfigUtils.BlockList mAlwaysFlowThrough;
 
     static {
         mEnabledDimensions = Builder
@@ -60,9 +59,8 @@ public final class Config
             .comment("a low value to make water evaporate faster.")
             .defineInRange("water_evaporation_time", 8, 1, 15);
 
-        mWaterBreakable = Builder
-            .comment("Defines which blocks water should break when in contact")
-            .defineList("water_breakable", Defaults.waterBreakable, ConfigUtils::isTagOrLocation);
+        Builder.comment("Defines which blocks water should break when in contact");
+        mWaterBreakable = new ConfigUtils.BlockList("water_breakable", Defaults.waterBreakable);
 
         mLavaCooldown = Builder
             .comment("If true, lava placed by the player will eventually cooldown into a block.")
@@ -92,14 +90,17 @@ public final class Config
             .comment("The amount of water to spawn during heavy rain.")
             .defineInRange("rain_water_interval", 1, 1, 8);
 
-        Builder.push("fluidlogged");
+        mWaterlogging = Builder.comment("Enable or disable custom waterlogging")
+            .define("waterlogging_enabled", true);
 
-        mAlwaysFlowThrough = Builder
-            .comment("Defines which blocks water will flow through it regardless of the state of the block.")
-            .comment("Only relevant if you have FluidLogged installed.")
-            .defineList("always_flow_through", Defaults.alwaysFlowThrough, ConfigUtils::isTagOrLocation);
+        Builder.comment("Which blocks water should be able to flow through it");
+        mWaterloggableBlocks = new ConfigUtils.BlockList("waterloggable_blocks", Defaults.empty);
 
-        Builder.pop();
+        Builder.comment("Which blocks water SHOULD NOT be able to flow through it");
+        mWaterloggablesBlackList = new ConfigUtils.BlockList("waterloggable_blacklist", Defaults.empty);
+
+        Builder.comment("Defines which blocks water will flow through it regardless of the state of the block.");
+        mAlwaysFlowThrough = new ConfigUtils.BlockList("always_flow_through", Defaults.alwaysFlowThrough);
 
         Spec = Builder.build();
     }
@@ -151,11 +152,15 @@ public final class Config
     }
 
     public static boolean alwaysFlowsThrough(BlockState state) {
-        return sAlwaysFlowThroughBlocks.contains(state.getBlock());
+        return mAlwaysFlowThrough.contains(state.getBlock());
     }
 
     public static boolean isWaterBreakable(BlockState state) {
-        return sWaterBreakable.contains(state.getBlock());
+        return mWaterBreakable.contains(state.getBlock());
+    }
+
+    public static boolean isWaterloggable(BlockState state) {
+        return mWaterloggableBlocks.contains(state.getBlock());
     }
 
     public static void reload() {
@@ -163,15 +168,16 @@ public final class Config
         final var block = ForgeRegistries.BLOCKS.getValue(key);
         mLavaCoolsIntoBlock = Objects.requireNonNullElse(block, Blocks.BASALT);
 
-        sAlwaysFlowThroughBlocks.clear();
-        sAlwaysFlowThroughBlocks.addAll(ConfigUtils.readList(mAlwaysFlowThrough.get(), b -> false, true));
-
-        sWaterBreakable.clear();
-        sWaterBreakable.addAll(ConfigUtils.readList(mWaterBreakable.get(), b -> false, true));
+        mWaterBreakable.read(b -> false);
+        mWaterloggablesBlackList.read(b -> false);
+        mAlwaysFlowThrough.read(mWaterloggablesBlackList::contains);
+        mWaterloggableBlocks.read(mWaterloggablesBlackList::contains);
     }
 
     public static final class Defaults
     {
+        public static final ImmutableList<String> empty = ImmutableList.of();
+
         public static final ImmutableList<String> enabledDimensions = ImmutableList.of(
             "minecraft:overworld",
             "minecraft:the_end"
