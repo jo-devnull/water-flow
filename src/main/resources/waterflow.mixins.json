@@ -23,12 +23,6 @@
     "compat.create.OpenEndedPipeMixin",
     "compat.create.WaterWheelBlockEntityMixin",
 
-    "compat.fluidlogged.BlockItemMixin",
-    "compat.fluidlogged.BucketItemMixin",
-    "compat.fluidlogged.FlowingFluidMixin",
-    "compat.fluidlogged.LevelChunkSectionMixin",
-    "compat.fluidlogged.ServerLevelMixin",
-
     "fluid.FlowingFluidMixin",
     "fluid.FluidMixin",
     "fluid.LavaFluidMixin",

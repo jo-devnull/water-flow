@@ -1,5 +1,6 @@
 package github.jodevnull.waterflow.core.fluid;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,6 +43,8 @@ public final class FluidProperty
         }
 
         assert fluidState.hasProperty(TIME) : "Fluid '%s' doesn't have property TIME".formatted(fluidState.getType());
-        return fluidState.createLegacyBlock().setValue(TIME, fluidState.getValue(TIME));
+        return fluidState.createLegacyBlock()
+            .setValue(LiquidBlock.LEVEL, Mth.clamp(8 - fluidState.getAmount(), 0, 8))
+            .setValue(TIME, fluidState.getValue(TIME));
     }
 }

@@ -5,6 +5,8 @@ import de.leximon.fluidlogged.network.forge.ClientboundFluidUpdatePacket;
 import de.leximon.fluidlogged.network.forge.ClientboundSectionFluidsUpdatePacket;
 import github.jodevnull.waterflow.WaterFlow;
 import github.jodevnull.waterflow.config.Config;
+import github.jodevnull.waterflow.core.fluid.FluidProperty;
+import github.jodevnull.waterflow.core.fluid.FluidUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.IdMapper;
 import net.minecraft.util.Mth;
@@ -100,19 +102,14 @@ public class Fluidlogged
     }
 
     public static BlockState handleBlockRemoval(Level instance, BlockPos blockPos, int flags, int maxUpdateDepth) {
-        FluidState fluidState = instance.getFluidState(blockPos);
+        final FluidState fluidState = FluidUtils.getFluidState(instance, blockPos);
+        final int replacementFluidLevel = Mth.clamp(8 - fluidState.getAmount(), 0, 8);
 
-        ((LevelExtension) instance).setFluid(
-            blockPos,
-            Fluids.EMPTY.defaultFluidState(),
-            flags,
-            maxUpdateDepth
-        );
-
-        int replacementFluidLevel = Mth.clamp(8 - fluidState.getAmount(), 0, 8);
+        ((LevelExtension) instance).setFluid(blockPos, Fluids.EMPTY.defaultFluidState(), flags, maxUpdateDepth);
 
         return fluidState.createLegacyBlock()
-            .trySetValue(LiquidBlock.LEVEL, replacementFluidLevel);
+            .trySetValue(LiquidBlock.LEVEL, replacementFluidLevel)
+            .trySetValue(FluidProperty.TIME, Config.getEvaporationTime());
     }
 
     public static IdMapper<FluidState> getFluidStateIdMapper() {

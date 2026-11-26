@@ -16,10 +16,13 @@ import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.RandomSequences;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.level.storage.WritableLevelData;
@@ -97,5 +100,10 @@ public abstract class ServerLevelMixin extends Level implements IWaterSystemAcce
         else return;
 
         CommonFeatures.rainFlooding(wf_system, blockpos);
+    }
+
+    @Redirect(method = "tickChunk", at= @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFluidState()Lnet/minecraft/world/level/material/FluidState;"))
+    private FluidState tickFluidlogged(BlockState instance, @Local(name = "levelchunksection") LevelChunkSection levelChunkSection, @Local(name="blockpos3") BlockPos pos, @Local(name="i") int i, @Local(name="k1") int k1, @Local(name="j") int j) {
+        return levelChunkSection.getFluidState(pos.getX() - i, pos.getY() - k1, pos.getZ() - j);
     }
 }

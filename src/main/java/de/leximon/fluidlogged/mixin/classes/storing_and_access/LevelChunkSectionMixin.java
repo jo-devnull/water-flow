@@ -7,10 +7,12 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,7 +20,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LevelChunkSection.class)
-public class LevelChunkSectionMixin implements LevelChunkSectionExtension {
+public abstract class LevelChunkSectionMixin implements LevelChunkSectionExtension {
+
+    @Shadow
+    public abstract BlockState getBlockState(int pX, int pY, int pZ);
 
     @Unique private Short2ObjectMap<FluidState> fluidStates;
 
@@ -56,15 +61,11 @@ public class LevelChunkSectionMixin implements LevelChunkSectionExtension {
 
     @Inject(method = "getFluidState", at = @At("RETURN"), cancellable = true)
     private void injectGetFluidState(int x, int y, int z, CallbackInfoReturnable<FluidState> cir) {
-        FluidState fluidState = cir.getReturnValue();
-        if (!fluidState.isEmpty())
-            return;
+        final var fluidState = this.fluidStates.get((short)(x << 8 | y << 4 | z));
 
-        fluidState = this.fluidStates.get((short) (x << 8 | y << 4 | z));
-        if (fluidState == null)
-            return;
-
-        cir.setReturnValue(fluidState);
+        if (!fluidState.isEmpty()) {
+            cir.setReturnValue(fluidState);
+        }
     }
 
     @Inject(method = "hasOnlyAir", at = @At("RETURN"), cancellable = true)
