@@ -19,7 +19,7 @@ public class LevelMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;createLegacyBlock()Lnet/minecraft/world/level/block/state/BlockState;")
     )
     private BlockState redirectDestroyBlock(FluidState instance, BlockPos blockPos, boolean bl) {
-        return Fluidlogged.Internal.handleBlockRemoval((Level) (Object) this, blockPos, Block.UPDATE_ALL, 512);
+        return Fluidlogged.handleBlockRemoval((Level) (Object) this, blockPos, Block.UPDATE_ALL, 512);
     }
 
     @Redirect(
@@ -27,8 +27,6 @@ public class LevelMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;createLegacyBlock()Lnet/minecraft/world/level/block/state/BlockState;")
     )
     private BlockState redirectDestroyBlock(FluidState fluidState, BlockPos blockPos, boolean bl, Entity entity, int maxUpdateDepth) {
-        return Fluidlogged.Internal.handleBlockRemoval((Level) (Object) this, blockPos, Block.UPDATE_ALL, maxUpdateDepth);
+        return Fluidlogged.handleBlockRemoval((Level) (Object) this, blockPos, Block.UPDATE_ALL, maxUpdateDepth);
     }
-
-
 }

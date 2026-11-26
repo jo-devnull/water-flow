@@ -1,7 +1,7 @@
 package de.leximon.fluidlogged.mixin.classes.storing_and_access;
 
+import de.leximon.fluidlogged.Fluidlogged;
 import de.leximon.fluidlogged.mixin.extensions.LevelChunkSectionExtension;
-import de.leximon.fluidlogged.platform.services.Services;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import net.minecraft.core.Registry;
@@ -86,7 +86,7 @@ public class LevelChunkSectionMixin implements LevelChunkSectionExtension {
 
         for (Short2ObjectMap.Entry<FluidState> entry : this.fluidStates.short2ObjectEntrySet()) {
             buf.writeShort(entry.getShortKey());
-            buf.writeInt(Services.PLATFORM.getFluidStateIdMapper().getId(entry.getValue()));
+            buf.writeInt(Fluidlogged.getFluidStateIdMapper().getId(entry.getValue()));
         }
     }
 
@@ -98,7 +98,7 @@ public class LevelChunkSectionMixin implements LevelChunkSectionExtension {
 
         for (short i = 0; i < size; i++) {
             short pos = buf.readShort();
-            FluidState fluidState = Services.PLATFORM.getFluidStateIdMapper().byId(buf.readInt());
+            FluidState fluidState = Fluidlogged.getFluidStateIdMapper().byId(buf.readInt());
 
             this.fluidStates.put(pos, fluidState);
         }

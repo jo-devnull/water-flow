@@ -1,6 +1,6 @@
 package de.leximon.fluidlogged.network.forge;
 
-import de.leximon.fluidlogged.FluidloggedForge;
+import de.leximon.fluidlogged.Fluidlogged;
 import de.leximon.fluidlogged.network.ClientPacketHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -23,13 +23,13 @@ public record ClientboundFluidUpdatePacket(
 
     public void write(FriendlyByteBuf buf) {
         buf.writeBlockPos(this.pos);
-        buf.writeId(FluidloggedForge.fluidStateIdMapper, this.state);
+        buf.writeId(Fluidlogged.fluidStateIdMapper, this.state);
     }
 
     public static ClientboundFluidUpdatePacket read(FriendlyByteBuf buf) {
         return new ClientboundFluidUpdatePacket(
                 buf.readBlockPos(),
-                buf.readById(FluidloggedForge.fluidStateIdMapper)
+                buf.readById(Fluidlogged.fluidStateIdMapper)
         );
     }
 }

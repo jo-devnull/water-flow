@@ -1,7 +1,6 @@
 package de.leximon.fluidlogged.network.forge;
 
 import de.leximon.fluidlogged.Fluidlogged;
-import de.leximon.fluidlogged.FluidloggedForge;
 import de.leximon.fluidlogged.network.ClientPacketHandler;
 import it.unimi.dsi.fastutil.shorts.ShortSet;
 import net.minecraft.core.SectionPos;
@@ -66,7 +65,7 @@ public class ClientboundSectionFluidsUpdatePacket {
         for(int j = 0; j < length; ++j) {
             long idAndPos = buf.readVarLong();
             positions[j] = (short)((int) (idAndPos & 0xFFF));
-            states[j] = FluidloggedForge.fluidStateIdMapper.byId((int) (idAndPos >>> 12));
+            states[j] = Fluidlogged.fluidStateIdMapper.byId((int) (idAndPos >>> 12));
         }
 
         return new ClientboundSectionFluidsUpdatePacket(sectionPos, positions, states);

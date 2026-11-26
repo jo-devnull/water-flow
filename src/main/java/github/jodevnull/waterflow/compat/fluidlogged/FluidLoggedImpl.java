@@ -49,7 +49,7 @@ public final class FluidLoggedImpl implements FluidLoggedCompat
 
     @Override
     public BlockState handleBlockRemoval(Level instance, BlockPos blockPos, int flags, int maxUpdateDepth) {
-        return Fluidlogged.Internal.handleBlockRemoval(instance, blockPos, flags, maxUpdateDepth);
+        return Fluidlogged.handleBlockRemoval(instance, blockPos, flags, maxUpdateDepth);
     }
 
     @Override

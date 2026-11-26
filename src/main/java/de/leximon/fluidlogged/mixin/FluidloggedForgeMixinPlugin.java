@@ -8,14 +8,12 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
-public class FluidloggedForgeMixinPlugin implements IMixinConfigPlugin {
-
+public class FluidloggedForgeMixinPlugin implements IMixinConfigPlugin
+{
     public static final boolean RUBIDIUM_LOADED = isModLoaded("rubidium") || isModLoaded("embeddium");
 
     @Override
-    public void onLoad(String mixinPackage) {
-
-    }
+    public void onLoad(String mixinPackage) {}
 
     @Override
     public String getRefMapperConfig() {
@@ -24,16 +22,15 @@ public class FluidloggedForgeMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (!RUBIDIUM_LOADED && mixinClassName.startsWith("de.leximon.fluidlogged.mixin.classes.forge.compat_rubidium"))
-            return false;
-
-        return true;
+        if (mixinClassName.startsWith("de.leximon.fluidlogged.mixin.classes.forge.compat_rubidium")) {
+            return RUBIDIUM_LOADED;
+        } else {
+            return true;
+        }
     }
 
     @Override
-    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
-
-    }
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
 
     @Override
     public List<String> getMixins() {
@@ -41,16 +38,12 @@ public class FluidloggedForgeMixinPlugin implements IMixinConfigPlugin {
     }
 
     @Override
-    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-
-    }
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 
     @Override
-    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-
-    }
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 
     private static boolean isModLoaded(String name) {
-        return FMLLoader.getLoadingModList().getModFileById("rubidium") != null;
+        return FMLLoader.getLoadingModList().getModFileById(name) != null;
     }
 }

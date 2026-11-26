@@ -2,20 +2,16 @@ package de.leximon.fluidlogged.mixin.classes.network;
 
 import de.leximon.fluidlogged.mixin.extensions.ChunkHolderExtension;
 import de.leximon.fluidlogged.mixin.extensions.LevelChunkSectionExtension;
-import de.leximon.fluidlogged.mixin.extensions.LevelExtension;
-import de.leximon.fluidlogged.platform.services.Services;
+import de.leximon.fluidlogged.network.NetworkUtils;
 import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import it.unimi.dsi.fastutil.shorts.ShortSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
-import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.lighting.LevelLightEngine;
@@ -93,11 +89,11 @@ public abstract class ChunkHolderMixin implements ChunkHolderExtension {
                     blockPos.getZ() & 15
             );
 
-            Services.PLATFORM.broadcastFluidUpdatePacket(players, blockPos, fluidState);
+            NetworkUtils.broadcastFluidUpdatePacket(players, blockPos, fluidState);
             return;
         }
 
-        Services.PLATFORM.broadcastSectionFluidsUpdatePacket(players, sectionPos, changedFluids, levelChunkSection);
+        NetworkUtils.broadcastSectionFluidsUpdatePacket(players, sectionPos, changedFluids, levelChunkSection);
 
     }
 }

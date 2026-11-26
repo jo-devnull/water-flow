@@ -23,5 +23,4 @@ public class FluidRendererMixin {
     private FluidState redirectFluidHeight(BlockState blockState, BlockAndTintGetter world, Fluid fluid, BlockPos blockPos, Direction direction) {
         return world.getFluidState(blockPos);
     }
-
 }
