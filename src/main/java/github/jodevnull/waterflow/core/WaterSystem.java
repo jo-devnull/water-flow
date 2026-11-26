@@ -1,6 +1,5 @@
 package github.jodevnull.waterflow.core;
 
-import github.jodevnull.waterflow.compat.ModCompat;
 import github.jodevnull.waterflow.config.Config;
 import github.jodevnull.waterflow.core.api.IWaterSystem;
 import github.jodevnull.waterflow.core.feat.EqualizeFeature;
@@ -15,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 
 import javax.annotation.Nullable;
@@ -85,7 +85,11 @@ public final class WaterSystem implements IWaterSystem
 
     @Override
     public boolean canFlow(BlockPos center, Direction dir) {
-        return ModCompat.Fluidlogged.canFlow(this, center, dir);
+        if (FlowHandler.checkFlowOut(getFlowState(center), dir)) {
+            return false;
+        }
+
+        return !FlowHandler.checkFlowIn(getFlowState(center.relative(dir)), dir);
     }
 
     @Override
@@ -222,8 +226,16 @@ public final class WaterSystem implements IWaterSystem
         BlockState state = sections.getBlockState(pos);
         final var fluid = FluidUtils.getWater(level);
 
-        if (ModCompat.Fluidlogged.isFluidloggable(state)) {
-            ModCompat.Fluidlogged.setWater(this, state, pos, fluid);
+        if (Config.isWaterloggable(state)) {
+            if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                if (level == 8 && !state.getValue(BlockStateProperties.WATERLOGGED)) {
+                    sections.setBlockState(pos, state.setValue(BlockStateProperties.WATERLOGGED, true));
+                } else if (level < 8 && state.getValue(BlockStateProperties.WATERLOGGED)) {
+                    sections.setBlockState(pos, state.setValue(BlockStateProperties.WATERLOGGED, false));
+                }
+            }
+
+            sections.setFluidState(pos, fluid);
         }
 
         else if (level > 0 && Config.isWaterBreakable(state)) {
@@ -250,10 +262,7 @@ public final class WaterSystem implements IWaterSystem
         final var pos = BlockPos.of(lpos);
         final var state = sections.getBlockState(pos);
 
-        if (ModCompat.Fluidlogged.isLoaded()) {
-            cacheFlowState(pos, state);
-        }
-
+        cacheFlowState(pos, state);
         return (byte) FluidUtils.getWaterLevelOf(sections, pos, state);
     }
 

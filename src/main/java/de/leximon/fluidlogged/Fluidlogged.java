@@ -29,13 +29,16 @@ import java.util.Optional;
 public class Fluidlogged
 {
     public static final int UPDATE_SCHEDULE_FLUID_TICK = 0x80;
+
     public static final String PROTOCOL_VERSION = "1";
+
     public static final SimpleChannel PACKET_CHANNEL = NetworkRegistry.newSimpleChannel(
         WaterFlow.res("fluidlogged_channel"),
         () -> PROTOCOL_VERSION,
         PROTOCOL_VERSION::equals,
         PROTOCOL_VERSION::equals
     );
+
     public static IdMapper<FluidState> fluidStateIdMapper;
 
     public static int getFluidId(@Nullable FluidState fluidState) {

@@ -1,6 +1,5 @@
 package github.jodevnull.waterflow.mixin.compat.fluidlogged;
 
-import de.leximon.fluidlogged.Fluidlogged;
 import github.jodevnull.waterflow.config.Config;
 import github.jodevnull.waterflow.core.fluid.FluidProperty;
 import github.jodevnull.waterflow.core.fluid.FluidUtils;
@@ -9,9 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import org.spongepowered.asm.mixin.Mixin;
 
-@Mixin(value = Fluidlogged.Internal.class, remap = false, priority = 2000)
 public class InternalMixin
 {
     // @Redirect(method = "handleBlockRemoval", at= @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;"))

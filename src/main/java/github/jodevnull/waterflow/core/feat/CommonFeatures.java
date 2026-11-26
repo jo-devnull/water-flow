@@ -1,6 +1,5 @@
 package github.jodevnull.waterflow.core.feat;
 
-import github.jodevnull.waterflow.compat.ModCompat;
 import github.jodevnull.waterflow.config.Config;
 import github.jodevnull.waterflow.core.api.IWaterSystem;
 import github.jodevnull.waterflow.core.fluid.FluidProperty;
@@ -39,7 +38,7 @@ public final class CommonFeatures
 
                 if (blockState.is(Blocks.WATER)) {
                     system.getSections().setBlockState(pos, blockState.setValue(TIME, time - 1));
-                } else if (ModCompat.Fluidlogged.isFluidloggable(blockState)) {
+                } else if (Config.isWaterloggable(blockState)) {
                     system.getSections().setFluidState(pos, fluid.setValue(TIME, time - 1));
                 }
             }

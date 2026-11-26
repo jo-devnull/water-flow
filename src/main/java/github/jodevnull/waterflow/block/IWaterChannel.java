@@ -1,6 +1,6 @@
 package github.jodevnull.waterflow.block;
 
-import github.jodevnull.waterflow.compat.ModCompat;
+import github.jodevnull.waterflow.config.Config;
 import github.jodevnull.waterflow.core.WaterSystem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +30,7 @@ public interface IWaterChannel
         final Direction dir = IWaterChannel.facing(state);
         final BlockState next = pLevel.getBlockState(pos.relative(dir));
 
-        if (next.isAir() || ModCompat.Fluidlogged.isFluidloggable(next)) {
+        if (next.isAir() || Config.isWaterloggable(next)) {
             pLevel.setBlockAndUpdate(pos.relative(dir), fluid.createLegacyBlock());
         }
     }

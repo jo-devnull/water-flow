@@ -1,6 +1,8 @@
 package github.jodevnull.waterflow.core;
 
-import github.jodevnull.waterflow.compat.ModCompat;
+import de.leximon.fluidlogged.mixin.extensions.LevelChunkSectionExtension;
+import de.leximon.fluidlogged.mixin.extensions.LevelExtension;
+import de.leximon.fluidlogged.mixin.extensions.ServerChunkCacheExtension;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -93,7 +95,7 @@ public final class SectionCache implements BlockGetter
         final LevelChunkSection section = getSection(pos);
 
         if (section != null) {
-            return ModCompat.Fluidlogged.getFluidState(section, pos);
+            return ((LevelChunkSectionExtension) section).getFluidStateExact(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
         } else {
             return Fluids.EMPTY.defaultFluidState();
         }
@@ -112,22 +114,30 @@ public final class SectionCache implements BlockGetter
             level.getChunkSource().blockChanged(pos);
             level.sendBlockUpdated(pos, prev, newState,
                 Block.UPDATE_IMMEDIATE  |
-                    Block.UPDATE_CLIENTS    |
-                    Block.UPDATE_KNOWN_SHAPE
+                Block.UPDATE_CLIENTS    |
+                Block.UPDATE_KNOWN_SHAPE
             );
         }
     }
 
     public void setFluidState(BlockPos pos, FluidState newState) {
-        if (!world.isLoaded(pos)) {
+        final LevelChunkSection section = getSection(pos);
+
+        if (section == null) {
             return;
         }
 
-        ModCompat.Fluidlogged.setFluidState(world, getSection(pos), pos, newState,
-            Block.UPDATE_IMMEDIATE  |
-            Block.UPDATE_CLIENTS    |
-            Block.UPDATE_KNOWN_SHAPE
-        );
+        final var prev = ((LevelChunkSectionExtension) section)
+            .setFluidState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15, newState);
+
+        if (world instanceof ServerLevel level && prev != newState) {
+            ((ServerChunkCacheExtension) level.getChunkSource()).fluidChanged(pos);
+            ((LevelExtension) level).sendFluidUpdated(pos,
+                Block.UPDATE_IMMEDIATE   |
+                Block.UPDATE_CLIENTS     |
+                Block.UPDATE_KNOWN_SHAPE
+            );
+        }
     }
 
     public void release() {

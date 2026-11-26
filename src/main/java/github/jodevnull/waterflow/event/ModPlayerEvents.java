@@ -1,9 +1,9 @@
 package github.jodevnull.waterflow.event;
 
-import github.jodevnull.waterflow.compat.ModCompat;
-import github.jodevnull.waterflow.core.api.IWaterSystem;
 import github.jodevnull.waterflow.ModTags;
 import github.jodevnull.waterflow.block.ChannelBlock;
+import github.jodevnull.waterflow.config.Config;
+import github.jodevnull.waterflow.core.api.IWaterSystem;
 import github.jodevnull.waterflow.core.fluid.FluidUtils;
 import github.jodevnull.waterflow.core.utils.WaterEffects;
 import net.minecraft.core.BlockPos;
@@ -58,7 +58,7 @@ public class ModPlayerEvents
         final var blockPos = event.getHitVec().getBlockPos();
 
         if (player.getItemInHand(event.getHand()).is(ModTags.Items.CAN_PUSH_WATER)) {
-            final var pos = ModCompat.Fluidlogged.isFluidloggable(level.getBlockState(blockPos))
+            final var pos = Config.isWaterloggable(level.getBlockState(blockPos))
                 ? blockPos : blockPos.relative(event.getHitVec().getDirection());
 
             final var dir = player.isSteppingCarefully() ? facing.getOpposite() : facing;

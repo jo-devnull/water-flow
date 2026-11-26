@@ -2,14 +2,11 @@ package github.jodevnull.waterflow.compat;
 
 import github.jodevnull.waterflow.WaterFlow;
 import github.jodevnull.waterflow.compat.create.CreateCompat;
-import github.jodevnull.waterflow.compat.fluidlogged.FluidLoggedCompat;
-import github.jodevnull.waterflow.compat.fluidlogged.FluidLoggedImpl;
 import net.minecraftforge.fml.ModList;
 
 public final class ModCompat
 {
     public static CreateCompat Create = new CreateCompat() {};
-    public static FluidLoggedCompat Fluidlogged = new FluidLoggedImpl();
 
     public static void init() {
         Create = tryLoadImpl("create", "github.jodevnull.waterflow.compat.create.CreateImpl", Create);

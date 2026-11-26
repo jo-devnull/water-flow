@@ -1,6 +1,5 @@
 package github.jodevnull.waterflow.core.fluid;
 
-import github.jodevnull.waterflow.compat.ModCompat;
 import github.jodevnull.waterflow.ModTags;
 import github.jodevnull.waterflow.config.Config;
 import net.minecraft.core.BlockPos;
@@ -88,7 +87,7 @@ public final class FluidUtils
 
         final var fluidState = FluidUtils.getFluidState(world, pos);
 
-        if (ModCompat.Fluidlogged.isFluidloggable(state)) {
+        if (Config.isWaterloggable(state)) {
             return fluidState.isEmpty() ? 0 :
                 FluidProperty.timeof(fluidState) == 0 ? -1 : fluidState.getAmount();
         }

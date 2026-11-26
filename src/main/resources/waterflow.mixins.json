@@ -26,7 +26,6 @@
     "compat.fluidlogged.BlockItemMixin",
     "compat.fluidlogged.BucketItemMixin",
     "compat.fluidlogged.FlowingFluidMixin",
-    "compat.fluidlogged.InternalMixin",
     "compat.fluidlogged.LevelChunkSectionMixin",
     "compat.fluidlogged.ServerLevelMixin",
 
