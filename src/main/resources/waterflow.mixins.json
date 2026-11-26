@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "github.jodevnull.waterflow.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_17",
   "refmap": "waterflow.refmap.json",
   "plugin": "github.jodevnull.waterflow.mixin.WaterFlowMixinPlugin",
   "mixins": [
@@ -22,10 +22,10 @@
     "compat.create.FluidTankMixin",
     "compat.create.OpenEndedPipeMixin",
     "compat.create.WaterWheelBlockEntityMixin",
+
     "compat.fluidlogged.BlockItemMixin",
     "compat.fluidlogged.BucketItemMixin",
     "compat.fluidlogged.FlowingFluidMixin",
-    "compat.fluidlogged.FluidloggedMixin",
     "compat.fluidlogged.InternalMixin",
     "compat.fluidlogged.LevelChunkSectionMixin",
     "compat.fluidlogged.ServerLevelMixin",

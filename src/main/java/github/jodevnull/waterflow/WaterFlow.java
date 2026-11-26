@@ -3,6 +3,7 @@ package github.jodevnull.waterflow;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
+import de.leximon.fluidlogged.FluidloggedForge;
 import github.jodevnull.waterflow.block.ChannelBlock;
 import github.jodevnull.waterflow.compat.ModCompat;
 import github.jodevnull.waterflow.config.Config;
@@ -34,6 +35,7 @@ public class WaterFlow
         ModRecipeSerializers.register(modEventBus);
         ModPlayerEvents.register();
         ModServerEvents.register();
+        FluidloggedForge.register(modEventBus);
 
         modEventBus.addListener(this::onSetup);
     }
