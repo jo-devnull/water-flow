@@ -9,18 +9,16 @@
     "forge.compat_rubidium.ClonedChunkSectionMixin",
     "forge.compat_rubidium.FluidRendererMixin",
     "forge.compat_rubidium.WorldSliceMixin",
-
     "network.ChunkHolderMixin",
     "network.ServerChunkCacheMixin",
     "network.ServerLevelMixin",
-
     "storing_and_access.ChunkSerializerMixin",
     "storing_and_access.LevelChunkMixin",
     "storing_and_access.LevelChunkSectionMixin",
     "storing_and_access.LevelMixin",
-
     "world_interaction.BlockLightEngineMixin",
     "world_interaction.BlockStateBaseMixin",
+    "world_interaction.FlowingFluidMixin",
     "world_interaction.LevelMixin",
     "world_interaction.removal_and_placement.extra.BedBlockMixin",
     "world_interaction.removal_and_placement.extra.DispenseItemBehaviorMixin",
