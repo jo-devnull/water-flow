@@ -1,12 +1,9 @@
 {
   "type": "waterflow:water_interaction",
-  "container": {
-    "item": "thirst:terracotta_bowl"
-  },
+  "inputs": [
+    { "item": "thirst:terracotta_bowl" }
+  ],
   "amount": 1,
-  "consume": true,
-  "result": {
-    "item": "thirst:terracotta_water_bowl",
-    "nbt": { "Purity": 0 }
-  }
+  "consume": false,
+  "result": {}
 }

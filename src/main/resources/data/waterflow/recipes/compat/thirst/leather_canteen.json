@@ -1,8 +1,9 @@
 {
   "type": "waterflow:water_interaction",
-  "container": {
-    "item": "thirstcanteen:leather_canteen"
-  },
+  "inputs": [
+    { "item": "thirstcanteen:leather_canteen" },
+    { "item": "thirstcanteen:leather_canteen_full" }
+  ],
   "amount": 1,
   "consume": true,
   "result": {

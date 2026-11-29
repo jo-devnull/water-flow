@@ -32,20 +32,24 @@ public final class Utils
         );
     }
 
+    public static ResourceLocation loc(String modid, String path) {
+        return ResourceLocation.fromNamespaceAndPath(modid, path);
+    }
+
+    public static ResourceLocation loc(Item item) {
+        return ForgeRegistries.ITEMS.getKey(item);
+    }
+
+    public static ResourceLocation loc(Block block) {
+        return ForgeRegistries.BLOCKS.getKey(block);
+    }
+
     public static TagKey<Block> tagBlock(String name) {
         return TagKey.create(Registries.BLOCK, WaterFlow.res(name));
     }
 
     public static TagKey<Item> tagItem(String name) {
         return TagKey.create(Registries.ITEM, WaterFlow.res(name));
-    }
-
-    public static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
-    }
-
-    public static float clamp(float value, float min, float max) {
-        return Math.max(min, Math.min(max, value));
     }
 
     // she lied to me

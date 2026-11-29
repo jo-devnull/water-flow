@@ -1,8 +1,9 @@
 {
   "type": "waterflow:water_interaction",
-  "container": {
-    "item": "thirstcanteen:military_bottle"
-  },
+  "inputs": [
+    { "item": "thirstcanteen:military_bottle" },
+    { "item": "thirstcanteen:military_bottle_full" }
+  ],
   "amount": 1,
   "consume": true,
   "result": {

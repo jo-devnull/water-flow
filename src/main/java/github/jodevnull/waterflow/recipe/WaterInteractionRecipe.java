@@ -34,21 +34,21 @@ public class WaterInteractionRecipe implements Recipe<SimpleContainer>
     private final ResourceLocation id;
     private final String group;
     private final int amount;
-    private final Ingredient input;
+    private final NonNullList<Ingredient> inputs;
     private final ItemStack output;
     private final boolean consume;
 
-    public WaterInteractionRecipe(ResourceLocation id, String group, int amount, Ingredient input, ItemStack output, boolean consume) {
+    public WaterInteractionRecipe(ResourceLocation id, String group, int amount, NonNullList<Ingredient> inputs, ItemStack output, boolean consume) {
         this.id = id;
         this.group = group;
         this.amount = amount;
-        this.input = input;
+        this.inputs = inputs;
         this.output = output;
         this.consume = consume;
     }
 
-    public Ingredient getInput() {
-        return this.input;
+    public boolean consumeInput() {
+        return this.consume;
     }
 
     @Override
@@ -68,9 +68,7 @@ public class WaterInteractionRecipe implements Recipe<SimpleContainer>
 
     @Override
     public NonNullList<Ingredient> getIngredients() {
-        NonNullList<Ingredient> nonnulllist = NonNullList.create();
-        nonnulllist.add(this.input);
-        return nonnulllist;
+        return this.inputs;
     }
 
     public ItemStack getOutput() {
@@ -98,10 +96,13 @@ public class WaterInteractionRecipe implements Recipe<SimpleContainer>
 
     @Override
     public boolean matches(SimpleContainer inv, @NotNull Level level) {
-        if (inv.isEmpty())
-            return false;
+        final ItemStack stack = inv.getItem(0);
 
-        return input.test(inv.getItem(0));
+        for (final Ingredient ing : this.inputs) {
+            if (ing.test(stack)) return true;
+        }
+
+        return false;
     }
 
     @Override
@@ -123,7 +124,7 @@ public class WaterInteractionRecipe implements Recipe<SimpleContainer>
 
         if (!getId().equals(that.getId())) return false;
         if (!getGroup().equals(that.getGroup())) return false;
-        if (!input.equals(that.input)) return false;
+        if (!inputs.equals(that.inputs)) return false;
         if (amount != that.getAmount()) return false;
 
         return this.output.equals(that.getOutput());
@@ -133,7 +134,7 @@ public class WaterInteractionRecipe implements Recipe<SimpleContainer>
     public int hashCode() {
         int result = getId().hashCode();
         result = 31 * result + getGroup().hashCode();
-        result = 31 * result + input.hashCode();
+        result = 31 * result + inputs.hashCode();
         result = 31 * result + output.hashCode();
         result = 31 * result + ((Object) amount).hashCode();
         return result;
@@ -148,32 +149,34 @@ public class WaterInteractionRecipe implements Recipe<SimpleContainer>
         public WaterInteractionRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
             final var group = GsonHelper.getAsString(json, "group", "");
             final var amount = GsonHelper.getAsInt(json, "amount");
-            final var container = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "container"));
             final var consume = GsonHelper.getAsBoolean(json, "consume", true);
+            final var inputs = readInputs(GsonHelper.getNonNull(json, "inputs"));
             final var result = readOutput(GsonHelper.getAsJsonObject(json, "result"));
 
-            if (container.isEmpty())
+            if (inputs.isEmpty())
                 throw new JsonParseException("No ingredients for %s recipe".formatted(NAME));
-
-            if (result.isEmpty())
-                throw new JsonParseException("No output for %s recipe".formatted(NAME));
 
             if (amount <= 0)
                 throw new JsonParseException("recipe %s: amount must be a positive non-zero integer!".formatted(NAME));
 
-            return new WaterInteractionRecipe(recipeId, group, amount, container, result, consume);
+            return new WaterInteractionRecipe(recipeId, group, amount, inputs, result, consume);
         }
 
         @Nullable
         @Override
         public WaterInteractionRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            String group = buffer.readUtf(32767);
-            int amount = buffer.readInt();
-            boolean consume = buffer.readBoolean();
-            Ingredient input = Ingredient.fromNetwork(buffer);
-            ItemStack output = buffer.readItem();
+            final String group = buffer.readUtf(32767);
+            final int amount = buffer.readInt();
+            final boolean consume = buffer.readBoolean();
+            final ItemStack output = buffer.readItem();
+            final int size = buffer.readInt();
+            final NonNullList<Ingredient> inputs = NonNullList.create();
 
-            return new WaterInteractionRecipe(recipeId, group, amount, input, output, consume);
+            for (int i = 0; i < size; i++) {
+                inputs.add(Ingredient.fromNetwork(buffer));
+            }
+
+            return new WaterInteractionRecipe(recipeId, group, amount, inputs, output, consume);
         }
 
         @Override
@@ -181,24 +184,47 @@ public class WaterInteractionRecipe implements Recipe<SimpleContainer>
             buffer.writeUtf(recipe.group);
             buffer.writeInt(recipe.amount);
             buffer.writeBoolean(recipe.consume);
-            recipe.input.toNetwork(buffer);
             buffer.writeItem(recipe.output);
+            buffer.writeInt(recipe.inputs.size());
+
+            for (final var ing : recipe.inputs) {
+                ing.toNetwork(buffer);
+            }
+        }
+
+        private static NonNullList<Ingredient> readInputs(JsonElement element) {
+            if (!element.isJsonArray()) {
+                throw new JsonParseException("Expected inputs to be an Array!");
+            }
+
+            final NonNullList<Ingredient> ingredients = NonNullList.create();
+
+            ingredients.addAll(
+                element.getAsJsonArray().asList().stream().map(Ingredient::fromJson).toList()
+            );
+
+            return ingredients;
         }
 
         private static ItemStack readOutput(JsonElement element) {
-            if (!element.isJsonObject())
-                throw new JsonSyntaxException("Must be a json object");
-
             final var json = element.getAsJsonObject();
+
+            if (json.size() == 0) {
+                return ItemStack.EMPTY;
+            }
+
             final var itemId = GsonHelper.getAsString(json, "item");
 
-            final ItemStack itemstack = new ItemStack(Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(itemId))), 1);
+            final ItemStack itemstack = new ItemStack(
+                Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(itemId)))
+            );
 
             if (json.has("nbt")) {
                 try {
                     final var nbt = json.get("nbt");
                     itemstack.setTag(TagParser.parseTag(
-                        nbt.isJsonObject() ? WaterFlow.GSON.toJson(nbt) : GsonHelper.convertToString(nbt, "nbt")));
+                        nbt.isJsonObject() ? WaterFlow.GSON.toJson(nbt) : GsonHelper.convertToString(nbt, "nbt"))
+                    );
                 }
                 catch (CommandSyntaxException e) {
                     WaterFlow.logger.error("Failed to parse item nbt in recipe:", e);

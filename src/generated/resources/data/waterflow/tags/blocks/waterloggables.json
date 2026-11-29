@@ -188,7 +188,7 @@
     "minecraft:lever",
     "minecraft:piston_head",
     {
-      "id": "#waterflow:create_waterloggables",
+      "id": "#waterflow:compat/create/waterloggables",
       "required": false
     }
   ]
