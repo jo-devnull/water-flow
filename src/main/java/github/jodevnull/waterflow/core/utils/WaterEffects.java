@@ -5,9 +5,17 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
 
 public final class WaterEffects
 {
+    public static void bottleFill(Level world, BlockPos pos) {
+        world.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS,
+            0.8f + world.random.nextFloat() * 0.2f,
+            0.9f + world.random.nextFloat() * 0.2f
+        );
+    }
+
     public static void splash(ServerLevel world, BlockPos pos) {
         world.sendParticles(ParticleTypes.FALLING_WATER,
             pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,

@@ -1,0 +1,12 @@
+{
+  "type": "waterflow:water_interaction",
+  "container": {
+    "item": "thirstcanteen:military_bottle"
+  },
+  "amount": 1,
+  "consume": true,
+  "result": {
+    "item": "thirstcanteen:military_bottle_full",
+    "nbt": { "Purity": 0, "Contain": 12 }
+  }
+}

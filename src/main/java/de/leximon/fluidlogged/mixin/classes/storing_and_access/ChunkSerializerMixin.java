@@ -2,6 +2,7 @@ package de.leximon.fluidlogged.mixin.classes.storing_and_access;
 
 import com.mojang.serialization.Codec;
 import de.leximon.fluidlogged.mixin.extensions.LevelChunkSectionExtension;
+import github.jodevnull.waterflow.WaterFlow;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.Registry;
@@ -23,6 +24,7 @@ import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -33,12 +35,13 @@ public abstract class ChunkSerializerMixin {
 
     @Shadow @Final private static Logger LOGGER;
 
+    @Unique private static final String NBT_KEY = WaterFlow.MODID + ".fluid_states";
 
     @Inject(method = "read", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/village/poi/PoiManager;checkConsistencyWithBlocks(Lnet/minecraft/core/SectionPos;Lnet/minecraft/world/level/chunk/LevelChunkSection;)V"), locals = LocalCapture.CAPTURE_FAILHARD)
     private static void injectRead(ServerLevel serverLevel, PoiManager poiManager, ChunkPos chunkPos, CompoundTag compoundTag, CallbackInfoReturnable<ProtoChunk> cir, ChunkPos chunkPos2, UpgradeData upgradeData, boolean bl, ListTag listTag, int i, LevelChunkSection[] levelChunkSections, boolean bl2, ChunkSource chunkSource, LevelLightEngine levelLightEngine, Registry registry, Codec codec, boolean bl3, int j, CompoundTag compoundTag2, int k, int l, PalettedContainer palettedContainer, PalettedContainerRO palettedContainerRO, LevelChunkSection levelChunkSection, SectionPos sectionPos) {
         Short2ObjectMap<FluidState> container = ((LevelChunkSectionExtension) levelChunkSection).createAndSetFluidStatesMap();
-        if (compoundTag2.contains("fluidlogged.fluid_states", Tag.TAG_COMPOUND)) {
-            CompoundTag fluidStates = compoundTag2.getCompound("fluidlogged.fluid_states");
+        if (compoundTag2.contains(NBT_KEY, Tag.TAG_COMPOUND)) {
+            CompoundTag fluidStates = compoundTag2.getCompound(NBT_KEY);
 
             // read the palette
             ListTag paletteTag = fluidStates.getList("palette", Tag.TAG_COMPOUND);
@@ -88,6 +91,6 @@ public abstract class ChunkSerializerMixin {
             paletteTag.add(FluidState.CODEC.encodeStart(NbtOps.INSTANCE, state).getOrThrow(false, LOGGER::error));
         fluidStates.put("palette", paletteTag);
 
-        compoundTag2.put("fluidlogged.fluid_states", fluidStates);
+        compoundTag2.put(NBT_KEY, fluidStates);
     }
 }

@@ -1,0 +1,14 @@
+{
+  "type": "waterflow:water_interaction",
+  "container": {
+    "item": "minecraft:glass_bottle"
+  },
+  "amount": 1,
+  "consume": true,
+  "result": {
+    "item": "minecraft:potion",
+    "nbt": {
+      "Potion": "minecraft:water"
+    }
+  }
+}

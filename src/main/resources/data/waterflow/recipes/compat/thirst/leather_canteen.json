@@ -1,0 +1,12 @@
+{
+  "type": "waterflow:water_interaction",
+  "container": {
+    "item": "thirstcanteen:leather_canteen"
+  },
+  "amount": 1,
+  "consume": true,
+  "result": {
+    "item": "thirstcanteen:leather_canteen_full",
+    "nbt": { "Purity": 0, "Contain": 8 }
+  }
+}
