@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -44,17 +45,25 @@ public class BucketItemMixin
     }
 
     @Redirect(method = "emptyContents(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/BlockHitResult;Lnet/minecraft/world/item/ItemStack;)Z", at= @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/LiquidBlockContainer;placeLiquid(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z"))
-    private boolean atPlaceLiquid(LiquidBlockContainer instance, LevelAccessor levelAccessor, BlockPos pos, BlockState state, FluidState fluidState) {
+    private boolean atPlaceLiquid(LiquidBlockContainer instance, LevelAccessor level, BlockPos pos, BlockState state, FluidState fluidState) {
         if (FluidUtils.isWater(fluidState)) {
-            ((LevelExtension) levelAccessor).setFluid(pos,
+            ((LevelExtension) level).setFluid(pos,
                 fluidState.trySetValue(FluidProperty.TIME, Config.getEvaporationTime()),
                 Block.UPDATE_IMMEDIATE   |
-                    Block.UPDATE_CLIENTS     |
-                    Block.UPDATE_KNOWN_SHAPE |
-                    Fluidlogged.UPDATE_SCHEDULE_FLUID_TICK
+                Block.UPDATE_CLIENTS     |
+                Block.UPDATE_KNOWN_SHAPE |
+                Fluidlogged.UPDATE_SCHEDULE_FLUID_TICK
             );
+
+            if (state.hasProperty(BlockStateProperties.WATERLOGGED) && !state.getValue(BlockStateProperties.WATERLOGGED)) {
+                level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, true),
+                    Block.UPDATE_IMMEDIATE   |
+                    Block.UPDATE_CLIENTS     |
+                    Block.UPDATE_KNOWN_SHAPE
+                );
+            }
         } else {
-            instance.placeLiquid(levelAccessor, pos, state, fluidState);
+            instance.placeLiquid(level, pos, state, fluidState);
         }
 
         return true;

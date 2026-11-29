@@ -17,28 +17,23 @@
     "block.flow_impl.SlabBlockMixin",
     "block.flow_impl.StairBlockMixin",
     "block.flow_impl.TrapDoorBlockMixin",
-
     "compat.create.CopyCatPanelBlockMixin",
     "compat.create.FluidTankMixin",
     "compat.create.OpenEndedPipeMixin",
     "compat.create.WaterWheelBlockEntityMixin",
-
+    "ext.flowmap.ChunkSerializerMixin",
+    "ext.flowmap.LevelChunkMixin",
+    "ext.flowmap.LevelChunkSectionMixin",
     "fluid.FlowingFluidMixin",
     "fluid.FluidMixin",
     "fluid.LavaFluidMixin",
     "fluid.LiquidBlockMixin",
     "fluid.WaterFluidMixin",
-
     "item.BlockItemMixin",
     "item.BucketItemMixin",
-
     "world.BoatMixin",
     "world.FallingBlockEntityMixin",
-    "world.ServerLevelMixin",
-
-    "ext.flowmap.ChunkSerializerMixin",
-    "ext.flowmap.LevelChunkMixin",
-    "ext.flowmap.LevelChunkSectionMixin"
+    "world.ServerLevelMixin"
   ],
   "client": [
     "compat.embeddium.FluidRendererMixin"
