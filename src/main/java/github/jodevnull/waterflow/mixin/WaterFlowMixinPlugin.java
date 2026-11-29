@@ -20,24 +20,12 @@ public class WaterFlowMixinPlugin implements IMixinConfigPlugin
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.startsWith("github.jodevnull.waterflow.mixin.compat.fluidlogged")) {
-            return isModLoaded("fluidlogged");
-        }
-
-        else if (mixinClassName.startsWith("github.jodevnull.waterflow.mixin.compat.embeddium")) {
-            return isModLoaded("rubidium");
+        if (mixinClassName.startsWith("github.jodevnull.waterflow.mixin.compat.embeddium")) {
+            return isModLoaded("rubidium") || isModLoaded("embeddium");
         }
 
         else if (mixinClassName.startsWith("github.jodevnull.waterflow.mixin.compat.create")) {
             return isModLoaded("create");
-        }
-
-        else if (mixinClassName.equals("github.jodevnull.waterflow.mixin.block.IForgeBlockMixin")) {
-            return !isModLoaded("fluidlogged");
-        }
-
-        else if (mixinClassName.equals("github.jodevnull.waterflow.mixin.item.BlockItemMixin")) {
-            return !isModLoaded("fluidlogged");
         }
 
         return true;

@@ -11,14 +11,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber
 public final class RecipeEventHandler
 {
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent
     public static void onWaterInteraction(PlayerInteractEvent.RightClickBlock event)
     {
         final var world = event.getLevel();
@@ -26,7 +25,7 @@ public final class RecipeEventHandler
         final var hand = event.getHand();
         final var pos = event.getPos().relative(event.getHitVec().getDirection());
 
-        if (FluidUtils.isNaturalWater(world, pos)) {
+        if (!FluidUtils.isFiniteWater(world, pos)) {
             return;
         }
 

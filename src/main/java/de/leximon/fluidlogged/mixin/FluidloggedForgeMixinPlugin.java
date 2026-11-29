@@ -10,8 +10,6 @@ import java.util.Set;
 
 public class FluidloggedForgeMixinPlugin implements IMixinConfigPlugin
 {
-    public static final boolean RUBIDIUM_LOADED = isModLoaded("rubidium") || isModLoaded("embeddium");
-
     @Override
     public void onLoad(String mixinPackage) {}
 
@@ -23,7 +21,7 @@ public class FluidloggedForgeMixinPlugin implements IMixinConfigPlugin
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.startsWith("de.leximon.fluidlogged.mixin.classes.forge.compat_rubidium")) {
-            return RUBIDIUM_LOADED;
+            return isModLoaded("rubidium") || isModLoaded("embeddium");
         } else {
             return true;
         }

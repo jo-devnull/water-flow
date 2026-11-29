@@ -12,10 +12,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
@@ -28,14 +29,14 @@ public class FluidRendererMixin
     @Unique
     private boolean wf_isAboveChannel = false;
 
-    @Redirect(method = "isFluidOccluded", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/BlockAndTintGetter;getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;"))
-    private FluidState checkChannelOcclusion(BlockAndTintGetter instance, BlockPos pos) {
-        if (IWaterChannel.isChannel(instance, pos)) {
-            return instance.getFluidState(pos.above());
-        }
-
-        return instance.getFluidState(pos);
-    }
+    // @Redirect(method = "isFluidOccluded", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/BlockAndTintGetter;getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;"))
+    // private FluidState checkChannelOcclusion(BlockAndTintGetter instance, BlockPos pos) {
+    //     if (IWaterChannel.isChannel(instance, pos)) {
+    //         return instance.getFluidState(pos.above());
+    //     }
+    //
+    //     return instance.getFluidState(pos);
+    // }
 
     @ModifyReturnValue(method = "fluidHeight", at=@At(value = "RETURN"))
     private float addFluidOffset(float height, @Local(argsOnly = true) BlockAndTintGetter world, @Local(argsOnly = true) BlockPos blockPos, @Local(name = "blockState") BlockState blockState) {
