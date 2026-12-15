@@ -76,6 +76,10 @@ public final class FluidUtils
         return state.is(ModTags.Blocks.NEEDS_WATER_SOURCE);
     }
 
+    public static boolean isPuddle(FluidState state) {
+        return isFiniteWater(state) && state.getAmount() == 1;
+    }
+
     public static int getWaterLevelOf(BlockGetter world, BlockPos pos, BlockState state) {
         if (state.is(Blocks.VOID_AIR)) {
             return -1;

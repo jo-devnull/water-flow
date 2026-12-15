@@ -9,7 +9,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -79,18 +78,20 @@ public abstract class WorldSliceMixin implements WorldSliceExtension {
 
     @Override
     public FluidState fluidlogged$getFluidState(int x, int y, int z) {
-        FluidState fluidState = getBlockState(x, y, z).getFluidState();
-        if (!fluidState.isEmpty())
-            return fluidState;
-
         int relX = x - this.originX;
         int relY = y - this.originY;
         int relZ = z - this.originZ;
 
         Int2ReferenceMap<FluidState> fluids = this.fluidlogged$fluidArrays[getLocalSectionIndex(relX >> 4, relY >> 4, relZ >> 4)];
-        if (fluids == null)
-            return Fluids.EMPTY.defaultFluidState();
 
-        return fluids.get(getLocalBlockIndex(relX & 15, relY & 15, relZ & 15));
+        if (fluids == null)
+            return getBlockState(x, y, z).getFluidState();
+
+        final FluidState fluidState = fluids.get(getLocalBlockIndex(relX & 15, relY & 15, relZ & 15));
+
+        if (!fluidState.isEmpty())
+            return fluidState;
+
+        return getBlockState(x, y, z).getFluidState();
     }
 }

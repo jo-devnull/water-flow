@@ -126,12 +126,18 @@ public final class PuddleFeature
 
     private static boolean tryMove(Direction dir) {
         canMove = true;
-        system.flowMap.removeFlowAt(pos);
-        system.flowMap.removeFlowAt(pos.relative(dir));
+
+        final BlockPos rel = pos.relative(dir);
+
+        if (dir.getOpposite() == system.flowMap.getFlow(rel)) {
+            system.flowMap.removeFlowAt(rel);
+        }
+
+        system.flowMap.setFlow(pos, dir);
 
         if (system.canFlow(pos, dir)) {
             system.setWater(pos, 0);
-            system.addWater(pos.relative(dir), 1);
+            system.addWater(rel, 1);
             return true;
         }
 

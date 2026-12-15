@@ -37,7 +37,6 @@ public final class FlowMap
     public byte cacheFlow(long packedPos) {
         final BlockPos pos = BlockPos.of(packedPos);
 
-
         final var section = sections.getSection(pos);
 
         if (section == null) {

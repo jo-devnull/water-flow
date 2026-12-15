@@ -26,6 +26,7 @@
     "ext.flowmap.LevelChunkSectionMixin",
     "fluid.FlowingFluidMixin",
     "fluid.FluidMixin",
+    "fluid.FluidTypeMixin",
     "fluid.LavaFluidMixin",
     "fluid.LiquidBlockMixin",
     "fluid.WaterFluidMixin",
@@ -33,6 +34,7 @@
     "item.BucketItemMixin",
     "world.BoatMixin",
     "world.FallingBlockEntityMixin",
+    "world.LivingEntityMixin",
     "world.ServerLevelMixin"
   ],
   "client": [

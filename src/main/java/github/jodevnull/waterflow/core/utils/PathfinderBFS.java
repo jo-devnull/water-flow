@@ -6,7 +6,6 @@ import java.util.Queue;
 
 /**
  * Adapted from: https://github.com/badgermemelord/Dihydrogen-Monoxide-Reloaded/
- * Credits to Sir Washington on github
  */
 public final class PathfinderBFS
 {
