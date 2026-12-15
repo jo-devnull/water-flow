@@ -52,6 +52,12 @@ public final class CommonFeatures
             return;
         }
 
+        double meanTickTime = mean(system.getWorld().getServer().tickTimes) * 1.0E-6D;
+
+        if (meanTickTime >= 40) {
+            return;
+        }
+
         int intensity = system.getWorld().isThundering()
             ? Config.rainFloodingIntensity()
             : Config.rainWaterIntensity();
@@ -59,5 +65,13 @@ public final class CommonFeatures
         if (system.getWaterLevel(pos) > -1) {
             system.addWater(pos, intensity);
         }
+    }
+
+    private static long mean(long[] values)
+    {
+        long sum = 0L;
+        for (long v : values)
+            sum += v;
+        return sum / values.length;
     }
 }
